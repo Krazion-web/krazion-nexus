@@ -1,0 +1,1928 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="KRAZION NEXUS — o agente de inteligência da KRAZION STUDIOS: conversa, voz e ferramentas em um só núcleo.">
+<!-- App instalável (PWA): manifesto, ícones e tema -->
+<meta name="theme-color" content="#07050d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXUS">
+<title>KRAZION NEXUS</title>
+<style>
+/* ============================================================
+   KRAZION NEXUS — Interface v0.1
+   Organização: 1 tokens · 2 base · 3 layout · 4 núcleo/avatar
+   5 voz · 6 chat · 7 telas · 8 componentes · 9 responsivo
+   Sem bibliotecas: leve para Android de entrada (Galaxy A05).
+   ============================================================ */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  --bg:#07050d; --bg2:#0d0918; --panel:#120c22; --panel2:#17102c;
+  --line:#2a1f4d; --line-soft:#201740;
+  --deep:#3b1470; --violet:#7c3aed; --violet2:#a855f7; --lilac:#d8b4fe;
+  --lilac-soft:#c4b5fd; --white:#f7f3ff; --muted:#a79cc7; --faint:#7e739f;
+  --ok:#34d399; --warn:#fbbf24; --err:#fb7185;
+  --radius:18px; --radius-s:12px;
+  --font:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Roboto Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--white);font-family:var(--font);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+::selection{background:var(--violet);color:#fff}
+
+/* ---------- 2. Base / fundo ---------- */
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(560px 380px at 18% -6%,rgba(124,58,237,.28),transparent 65%),
+    radial-gradient(640px 420px at 105% 8%,rgba(88,28,180,.20),transparent 65%),
+    radial-gradient(520px 520px at 50% 115%,rgba(76,29,149,.16),transparent 65%),
+    linear-gradient(180deg,var(--bg2),var(--bg));
+}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(167,139,250,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(167,139,250,.05) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%);
+}
+
+/* ---------- 3. Layout ---------- */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:252px minmax(0,1fr);height:100dvh}
+.scrim{display:none}
+.sidebar{display:flex;flex-direction:column;gap:6px;padding:22px 16px 16px;
+  border-right:1px solid var(--line-soft);background:rgba(10,7,20,.72)}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 18px}
+.brand-mark{width:42px;height:42px;flex:none}
+.brand-name{font-weight:800;letter-spacing:.14em;font-size:15px;line-height:1.15}
+.brand-name span{color:var(--lilac)}
+.brand-sub{font-size:10.5px;letter-spacing:.22em;color:var(--faint);text-transform:uppercase;margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 12px;border:1px solid transparent;border-radius:var(--radius-s);
+  background:transparent;color:var(--muted);font-size:14.5px;font-weight:600;
+  transition:background .18s,color .18s,border-color .18s}
+.nav-btn svg{width:20px;height:20px;flex:none}
+.nav-btn:hover{background:rgba(124,58,237,.12);color:var(--white)}
+.nav-btn.active{background:linear-gradient(90deg,rgba(124,58,237,.30),rgba(124,58,237,.08));
+  border-color:var(--line);color:var(--white)}
+.nav-btn.active svg{color:var(--lilac)}
+.nav-tag{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;
+  color:var(--lilac-soft);border:1px solid var(--line);border-radius:99px;padding:2px 7px}
+.side-foot{margin-top:auto;border:1px solid var(--line-soft);border-radius:var(--radius-s);
+  padding:12px;background:rgba(23,16,44,.55)}
+.side-foot .sf-title{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.side-foot .sf-row{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;
+  box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.dot.pend{background:var(--warn);box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+
+.main{overflow-y:auto;overscroll-behavior:contain;min-width:0;scrollbar-width:thin;scrollbar-color:var(--deep) transparent}
+.topbar{display:none}
+.screen{display:none;padding:26px 30px 40px;max-width:1240px;margin:0 auto}
+.screen.active{display:block;animation:screenIn .28s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.screen-head{margin-bottom:20px}
+.screen-head h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.01em}
+.screen-head p{margin:6px 0 0;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:640px}
+
+/* ---------- 4. Núcleo / avatar ---------- */
+.core-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+.core{position:relative;width:216px;height:216px;flex:none}
+.core svg{width:100%;height:100%;overflow:visible}
+.core .ring{fill:none;stroke-linecap:round;transform-origin:50% 50%}
+.core .ring-a{stroke:rgba(168,85,247,.55);stroke-width:1.6;stroke-dasharray:70 26;
+  animation:spin 26s linear infinite}
+.core .ring-b{stroke:rgba(216,180,254,.38);stroke-width:1.2;stroke-dasharray:8 14;
+  animation:spinRev 18s linear infinite}
+.core .ring-c{stroke:rgba(124,58,237,.75);stroke-width:2.4;stroke-dasharray:120 190;
+  animation:spin 9s linear infinite}
+.core .orbit{transform-origin:50% 50%;animation:spin 12s linear infinite}
+.core .orbit2{transform-origin:50% 50%;animation:spinRev 17s linear infinite}
+.core .node{fill:var(--lilac)}
+.core .node2{fill:#fff}
+.core .gem{transform-origin:50% 50%;animation:breathe 4.2s ease-in-out infinite}
+.core .gem-face{stroke:rgba(237,233,255,.65);stroke-width:1}
+.core .halo{fill:rgba(124,58,237,.20);transform-origin:50% 50%;animation:breathe 4.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+
+/* Estados do agente — cada um com movimento próprio */
+.core[data-state="listening"] .ring-c{stroke:var(--lilac);animation-duration:2.6s}
+.core[data-state="listening"] .gem{animation-duration:1.15s}
+.core[data-state="listening"] .halo{fill:rgba(168,85,247,.34);animation-duration:1.15s}
+.core[data-state="thinking"] .ring-a{animation-duration:5s}
+.core[data-state="thinking"] .ring-c{animation-duration:1.7s;stroke:var(--violet2)}
+.core[data-state="thinking"] .orbit{animation-duration:2.8s}
+.core[data-state="thinking"] .gem{animation:gemPulse 1s ease-in-out infinite}
+.core[data-state="responding"] .gem{animation:gemPulse 1.5s ease-in-out infinite}
+.core[data-state="responding"] .ring-b{stroke:rgba(216,180,254,.8);animation-duration:6s}
+.core[data-state="executing"] .ring-a{animation-duration:7s}
+.core[data-state="executing"] .ring-c{animation-duration:3.2s;stroke:#c084fc}
+.core[data-state="executing"] .orbit{animation-duration:4.5s}
+.core[data-state="executing"] .orbit2{animation-duration:6s}
+.core[data-state="error"] .ring-a,.core[data-state="error"] .ring-c{stroke:rgba(251,113,133,.8);animation-duration:3s}
+.core[data-state="error"] .halo{fill:rgba(251,113,133,.16)}
+.core[data-state="error"] .gem{animation:gemShake .5s ease-in-out 3}
+@keyframes gemPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes gemShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px)}75%{transform:translateX(2.5px)}}
+
+.core-name{margin-top:14px;font-size:19px;font-weight:800;letter-spacing:.1em}
+.core-name span{color:var(--lilac)}
+.core-state{display:inline-flex;align-items:center;gap:8px;margin-top:9px;
+  border:1px solid var(--line);border-radius:99px;padding:6px 14px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac-soft);
+  background:rgba(59,20,112,.28)}
+.core-state .dot{background:var(--lilac);box-shadow:0 0 0 3px rgba(216,180,254,.16)}
+.core[data-state="error"] ~ .core-state .dot,.core-state.err .dot{background:var(--err);box-shadow:0 0 0 3px rgba(251,113,133,.16)}
+.core-desc{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:300px}
+.state-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px}
+.chip{border:1px solid var(--line);background:rgba(23,16,44,.6);color:var(--muted);
+  border-radius:99px;padding:8px 13px;font-size:12.5px;font-weight:600;min-height:38px;
+  transition:all .16s}
+.chip:hover{color:var(--white);border-color:var(--violet)}
+.chip.on{background:linear-gradient(180deg,var(--violet),var(--deep));color:#fff;border-color:var(--violet2)}
+
+/* ---------- 5. Voz ---------- */
+.voice{margin-top:0;width:100%;border:1px solid var(--line-soft);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(23,16,44,.75),rgba(13,9,24,.75));padding:16px}
+.voice-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.voice-title{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.voice-status{font-family:var(--mono);font-size:11px;color:var(--lilac-soft)}
+.wave{display:flex;align-items:center;justify-content:center;gap:3.5px;height:46px;margin:12px 0 4px}
+.wave i{width:3.5px;border-radius:99px;background:linear-gradient(180deg,var(--lilac),var(--violet));
+  height:7px;opacity:.45;transform-origin:center}
+.wave.live i{opacity:1;animation:waveBar 1s ease-in-out infinite}
+@keyframes waveBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(2.6)}}
+.transcript{min-height:44px;border:1px dashed var(--line);border-radius:var(--radius-s);
+  padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--muted);background:rgba(7,5,13,.45)}
+.transcript b{color:var(--lilac);font-weight:700}
+.voice-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}
+.voice-controls .stop-btn{justify-self:end}
+.voice-settings{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;margin-top:14px;text-align:left}
+.voice-settings .field{gap:5px}
+.voice-settings select{min-height:44px;padding:9px 11px;font-size:13.5px}
+.voice-hint{margin:8px 0 0;text-align:center;font-size:11.5px;color:var(--faint);line-height:1.5}
+.mic-btn{width:62px;height:62px;border-radius:50%;border:1px solid var(--violet2);flex:none;
+  background:radial-gradient(circle at 32% 28%,#a855f7,#5b21b6 68%,#3b1470);
+  color:#fff;display:grid;place-items:center;box-shadow:0 8px 26px rgba(124,58,237,.45);
+  transition:transform .15s,box-shadow .15s}
+.mic-btn svg{width:26px;height:26px}
+.mic-btn:active{transform:scale(.94)}
+.mic-btn.live{box-shadow:0 0 0 6px rgba(168,85,247,.22),0 0 0 13px rgba(168,85,247,.10),0 8px 26px rgba(124,58,237,.5)}
+.stop-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+  background:rgba(23,16,44,.7);color:var(--muted);border-radius:99px;padding:10px 16px;
+  font-size:13px;font-weight:700}
+.stop-btn svg{width:13px;height:13px}
+.stop-btn:not(:disabled):hover{color:#fff;border-color:var(--err)}
+.stop-btn:disabled{opacity:.42;cursor:default}
+.voice-note{margin:12px 0 0;text-align:center;font-size:12px;color:var(--faint);line-height:1.5}
+
+/* ---------- 6. Chat ---------- */
+.voice-layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start;max-width:920px;margin:0 auto}
+.voice-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.voice-actions{display:flex;gap:12px}
+.voice-actions .btn{flex:1;justify-content:center;min-height:54px;font-size:15px}
+/* Chat em tela própria: a página não rola, só as mensagens; o envio fica fixo embaixo */
+#screen-chat{height:100%;max-width:920px;padding:24px 30px 26px}
+.lbl-short{display:none}
+#moreBtn{display:none}
+.more-sheet{display:none}
+.panel{border:1px solid var(--line-soft);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(18,12,34,.82),rgba(10,7,20,.82));padding:20px}
+.chat-panel{display:flex;flex-direction:column;height:100%;min-height:0;padding:0;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line-soft)}
+.chat-head .mini-core{width:38px;height:38px;flex:none}
+.chat-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.04em}
+.chat-head p{margin:2px 0 0;font-size:12.5px;color:var(--faint)}
+.chat-head .head-actions{margin-left:auto;display:flex;gap:8px}
+.icon-btn{width:42px;height:42px;min-height:42px;border-radius:12px;border:1px solid var(--line-soft);
+  background:rgba(23,16,44,.6);color:var(--muted);display:grid;place-items:center}
+.icon-btn svg{width:19px;height:19px}
+.icon-btn:hover{color:#fff;border-color:var(--violet)}
+.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;
+  scrollbar-width:thin;scrollbar-color:var(--deep) transparent}
+.msg{display:flex;gap:11px;max-width:88%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-ava{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;font-weight:800;letter-spacing:.05em}
+.msg.nexus .msg-ava{background:radial-gradient(circle at 32% 28%,#a855f7,#4c1d95);color:#fff;
+  border:1px solid var(--violet2)}
+.msg.user .msg-ava{background:#241a45;color:var(--lilac);border:1px solid var(--line)}
+.msg-body{min-width:0}
+.msg-meta{font-size:11px;color:var(--faint);margin-bottom:5px;display:flex;gap:8px}
+.msg.user .msg-meta{justify-content:flex-end}
+.msg-meta b{color:var(--lilac-soft);font-weight:700}
+.bubble{border-radius:16px;padding:12px 15px;font-size:14.5px;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}
+.msg.nexus .bubble{background:rgba(36,26,69,.62);border:1px solid var(--line-soft);border-top-left-radius:5px}
+.msg.user .bubble{background:linear-gradient(160deg,#6d28d9,#4c1d95);border:1px solid rgba(168,85,247,.5);
+  border-top-right-radius:5px;color:#fff}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--lilac);animation:typeDot 1.1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+@keyframes typeDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}
+.composer{border-top:1px solid var(--line-soft);padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(10,7,20,.85)}
+.composer-row{display:flex;align-items:flex-end;gap:10px}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:16px;
+  background:rgba(7,5,13,.65);padding:13px 15px;font-size:15px;line-height:1.45;max-height:120px;min-height:48px}
+.composer textarea::placeholder{color:var(--faint)}
+.composer textarea:focus{outline:none;border-color:var(--violet2);box-shadow:0 0 0 3px rgba(124,58,237,.22)}
+.send-btn{width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid var(--violet2);flex:none;
+  background:linear-gradient(160deg,var(--violet2),var(--deep));color:#fff;display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(124,58,237,.4)}
+.send-btn svg{width:20px;height:20px}
+.send-btn:active{transform:scale(.93)}
+.composer-mic{width:48px;height:48px;min-height:48px;border-radius:50%;flex:none;
+  border:1px solid var(--line);background:rgba(23,16,44,.7);color:var(--lilac);display:grid;place-items:center}
+.composer-mic svg{width:20px;height:20px}
+.composer-mic.live{background:var(--violet);color:#fff;border-color:var(--violet2)}
+.composer-hint{margin:9px 2px 0;font-size:11.5px;color:var(--faint)}
+
+/* ---------- 7. Telas internas ---------- */
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;
+  background:linear-gradient(180deg,rgba(23,16,44,.7),rgba(13,9,24,.7))}
+.card h3{margin:0 0 6px;font-size:15.5px;font-weight:800}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.card .card-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:13px;
+  background:rgba(124,58,237,.16);border:1px solid var(--line);color:var(--lilac)}
+.card .card-ico svg{width:22px;height:22px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:99px;padding:4px 10px;margin-top:13px;
+  border:1px solid var(--line);color:var(--lilac-soft);background:rgba(59,20,112,.25)}
+.badge.ready{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.badge.pend{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)}
+button.card{text-align:left;width:100%;transition:border-color .16s,transform .16s}
+button.card:hover{border-color:var(--violet)}
+button.card.sel{border-color:var(--violet2);box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.list-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  border:1px solid var(--line-soft);border-radius:var(--radius-s);padding:14px 16px;
+  background:rgba(18,12,34,.65);color:var(--white)}
+.list-item:hover{border-color:var(--violet)}
+.list-item .li-ico{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:rgba(124,58,237,.16);border:1px solid var(--line);color:var(--lilac)}
+.list-item .li-ico svg{width:19px;height:19px}
+.list-item h3{margin:0;font-size:14.5px;font-weight:700}
+.list-item p{margin:3px 0 0;font-size:12.5px;color:var(--faint);line-height:1.45}
+.list-item .li-side{margin-left:auto;text-align:right;flex:none;font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+.empty{border:1px dashed var(--line);border-radius:var(--radius);padding:30px 22px;text-align:center;color:var(--muted)}
+.empty h3{margin:0 0 7px;color:var(--white);font-size:16px}
+.empty p{margin:0 auto;font-size:13.5px;line-height:1.6;max-width:440px}
+.search-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-row input[type="search"]{flex:1;min-width:200px;border:1px solid var(--line);border-radius:13px;
+  background:rgba(7,5,13,.6);padding:12px 15px;font-size:14.5px;min-height:48px}
+.search-row input:focus{outline:none;border-color:var(--violet2)}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:13px;padding:12px 19px;
+  font-size:14px;font-weight:700;border:1px solid var(--violet2);color:#fff;
+  background:linear-gradient(160deg,var(--violet2),var(--deep));box-shadow:0 6px 18px rgba(124,58,237,.32)}
+.btn svg{width:17px;height:17px}
+.btn.ghost{background:rgba(23,16,44,.7);border-color:var(--line);color:var(--lilac);box-shadow:none}
+.btn:active{transform:scale(.97)}
+
+/* Brain */
+.brain-map{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0 4px}
+.brain-col{display:flex;flex-direction:column;gap:12px}
+.brain-node{border:1px solid var(--line);border-radius:var(--radius-s);padding:13px 15px;
+  background:rgba(18,12,34,.75)}
+.brain-node h3{margin:0;font-size:13.5px;font-weight:800}
+.brain-node p{margin:3px 0 0;font-size:12px;color:var(--faint);line-height:1.5}
+.brain-core{width:148px;height:148px}
+.brain-links{font-family:var(--mono);color:var(--violet2);font-size:15px;text-align:center;letter-spacing:2px}
+.steps{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.step{display:flex;gap:15px;padding:14px 2px;border-bottom:1px solid var(--line-soft)}
+.step:last-child{border-bottom:none}
+.step-num{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12.5px;font-weight:700;border:1px solid var(--line);
+  background:rgba(59,20,112,.35);color:var(--lilac)}
+.step.done .step-num{background:linear-gradient(160deg,var(--violet2),var(--deep));color:#fff;border-color:var(--violet2)}
+.step h3{margin:3px 0 3px;font-size:14.5px}
+.step p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+
+/* Configurações */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:12px;
+  background:rgba(7,5,13,.6);padding:12px 14px;font-size:14.5px;min-height:48px;width:100%}
+.field textarea{resize:vertical;line-height:1.55}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--violet2)}
+.field .hint{font-size:12px;color:var(--faint);line-height:1.5}
+.switch-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.switch-row:last-child{border-bottom:none}
+.switch-row .sw-text{flex:1}
+.switch-row h3{margin:0;font-size:14.5px}
+.switch-row p{margin:3px 0 0;font-size:12.5px;color:var(--faint);line-height:1.5}
+.switch{position:relative;width:52px;height:30px;flex:none;border-radius:99px;border:1px solid var(--line);
+  background:#1c1238;padding:0;min-height:30px;transition:background .18s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:var(--faint);transition:transform .18s,background .18s}
+.switch[aria-checked="true"]{background:var(--violet)}
+.switch[aria-checked="true"]::after{transform:translateX(22px);background:#fff}
+.section-title{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--lilac-soft);margin:0 0 14px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv span{color:var(--faint)} .kv b{font-weight:700;text-align:right}
+.mono{font-family:var(--mono);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);z-index:60;background:#1d1240;border:1px solid var(--violet2);
+  color:var(--white);border-radius:99px;padding:12px 20px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center;
+  box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reduced .core *,.reduced .wave.live i,.reduced .typing i{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .core *,.wave.live i,.typing i,.screen.active{animation:none!important}
+}
+
+
+/* ---------- 8b. Conta, login e estados da API ---------- */
+.auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+  background:rgba(23,16,44,.75);color:var(--lilac);border-radius:99px;padding:9px 15px;
+  font-size:13px;font-weight:700;min-height:42px}
+.auth-btn:hover{color:#fff;border-color:var(--violet2)}
+.auth-btn svg{width:16px;height:16px}
+.side-foot .auth-btn{width:100%;justify-content:center;margin-top:12px}
+.sf-user{font-size:12.5px;color:var(--lilac-soft);margin-top:9px;word-break:break-all;line-height:1.45}
+.dot.off{background:var(--faint);box-shadow:0 0 0 3px rgba(126,115,159,.15)}
+.dot.err{background:var(--err);box-shadow:0 0 0 3px rgba(251,113,133,.15)}
+.auth-overlay{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;
+  background:rgba(4,2,10,.78);backdrop-filter:blur(6px)}
+.auth-overlay.open{display:grid}
+.auth-card{width:min(430px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;
+  border:1px solid var(--line);border-radius:22px;padding:28px 26px 24px;
+  background:linear-gradient(180deg,#1a1136,#0d0918);
+  box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(168,85,247,.12),0 0 44px rgba(124,58,237,.22);
+  animation:screenIn .3s ease both}
+.auth-mark{width:64px;height:64px;display:block;margin:0 auto 14px}
+.auth-card h2{margin:0;text-align:center;font-size:21px;font-weight:800;letter-spacing:.06em}
+.auth-card h2 span{color:var(--lilac)}
+.auth-sub{margin:8px 0 20px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+.auth-card .field{margin-bottom:14px}
+.auth-err{display:none;border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.09);
+  color:#fecdd3;border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55;margin-bottom:14px}
+.auth-err.show{display:block}
+.auth-submit{width:100%;justify-content:center;min-height:52px;font-size:15px}
+.auth-submit:disabled{opacity:.55;cursor:wait}
+.auth-skip{display:block;margin:14px auto 0;background:none;border:none;color:var(--faint);
+  font-size:13px;font-weight:600;padding:8px 12px;min-height:40px}
+.auth-skip:hover{color:var(--lilac)}
+.auth-note{margin:16px 0 0;text-align:center;font-size:11.5px;color:var(--faint);line-height:1.6}
+.msg.system{align-self:center;max-width:92%}
+.msg.system .bubble{background:rgba(23,16,44,.55);border:1px dashed var(--line);
+  color:var(--muted);font-size:13.5px;text-align:center;border-radius:14px}
+.msg.error .bubble{background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.4);color:#fecdd3}
+.retry-btn{margin-top:10px;border:1px solid rgba(251,113,133,.55);background:rgba(251,113,133,.12);
+  color:#fff;border-radius:99px;padding:8px 16px;font-size:12.5px;font-weight:700;min-height:40px}
+.send-btn:disabled,.icon-btn:disabled{opacity:.45;cursor:wait}
+.list-item.active{border-color:var(--violet2);background:rgba(59,20,112,.32)}
+.conv-state{border:1px dashed var(--line);border-radius:var(--radius);padding:26px 22px;
+  text-align:center;color:var(--muted);font-size:14px;line-height:1.65}
+.conv-state h3{margin:0 0 7px;color:var(--white);font-size:16px}
+.conv-state .btn{margin-top:14px}
+.account-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.account-row .acc-text{flex:1;min-width:200px}
+.account-row h3{margin:0;font-size:15px}
+.account-row p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.55;word-break:break-all}
+.install-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.install-row .app-icon{width:64px;height:64px;border-radius:16px;flex:none;
+  border:1px solid var(--line);box-shadow:0 8px 24px rgba(124,58,237,.35)}
+.install-row .acc-text{flex:1;min-width:200px}
+.install-row h3{margin:0;font-size:15px}
+.install-row p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+.install-steps{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.7}
+.install-steps b{color:var(--lilac)}
+
+/* ---------- 9. Responsivo ---------- */
+@media (max-width:1080px){
+  .voice-layout{grid-template-columns:350px minmax(0,1fr)}
+  .grid.c3{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  /* Navegação fixa embaixo: um toque, sem menu escondido */
+  .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;z-index:50;
+    flex-direction:row;padding:7px 6px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-right:none;border-top:1px solid var(--line-soft);background:rgba(10,7,20,.94)}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;width:100%;gap:2px}
+  .nav-btn{flex:1;flex-direction:column;gap:3px;padding:7px 1px;font-size:9.5px;
+    line-height:1.15;text-align:center;align-items:center;min-height:54px;border-radius:11px}
+  .nav-btn svg{width:20px;height:20px}
+  .nav-tag{display:none}
+  #menuBtn{display:none}
+  .main{padding-bottom:92px}
+  .topbar{display:flex;align-items:center;gap:12px;padding:13px 16px;
+    border-bottom:1px solid var(--line-soft);background:rgba(10,7,20,.85);
+    position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
+  .topbar .tb-title{font-weight:800;font-size:16px;letter-spacing:.03em}
+  .topbar .tb-state{margin-left:auto;display:flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac-soft)}
+  .screen{padding:18px 16px 34px}
+  .screen-head h1{font-size:22px}
+  /* Tela de Voz cabe inteira no celular: núcleo, chat e microfone sem rolar */
+  #screen-voz{padding-top:12px}
+  .voice-layout{grid-template-columns:1fr;gap:10px}
+  .voice-col{gap:10px}
+  .core-wrap{padding:14px 16px}
+  .core{width:132px;height:132px}
+  .core-name{margin-top:6px;font-size:16px}
+  .core-state{margin-top:7px}
+  .core-desc{display:none}
+  .state-chips{margin-top:9px;gap:6px}
+  .chip{padding:6px 10px;min-height:34px;font-size:12px}
+  .voice-actions .btn{min-height:52px;font-size:14px;padding:10px 12px;white-space:nowrap}
+  .voice{padding:12px 14px}
+  .wave{height:32px;margin:6px 0 0}
+  .transcript{min-height:0;padding:8px 11px;font-size:13px}
+  .voice-controls{margin-top:8px}
+  .mic-btn{width:56px;height:56px}
+  .voice-note{margin-top:9px;font-size:11.5px}
+  .voice-settings{grid-template-columns:minmax(0,1fr) 112px;margin-top:10px}
+  /* No celular, o acesso ao chat vem logo abaixo do núcleo, sem precisar rolar */
+  .voice-actions{order:-1}
+  /* Chat ocupa a tela entre a barra superior e a navegação de baixo:
+     sem rolagem da página, só das mensagens, com o envio sempre à mão */
+  #screen-chat{height:calc(100dvh - 161px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 12px 0}
+  .chat-panel{height:100%;min-height:0}
+  /* Barra de baixo enxuta, de uma mão só: Voz · Chat · Conversas · Brain · Mais */
+  .lbl-full{display:none}
+  .lbl-short{display:inline}
+  .nav-btn.nav-secondary{display:none}
+  #moreBtn{display:flex}
+  .more-sheet{position:fixed;left:10px;right:10px;z-index:55;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    padding:12px;border:1px solid var(--line);border-radius:20px;background:rgba(16,10,32,.97);
+    box-shadow:0 18px 48px rgba(0,0,0,.55);
+    bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .more-sheet[hidden]{display:none}
+  .more-sheet .nav-btn{flex-direction:row;justify-content:flex-start;gap:10px;padding:12px;
+    font-size:14px;min-height:52px;text-align:left}
+  .msg{max-width:94%}
+  .grid.c2,.grid.c3,.form-grid{grid-template-columns:1fr}
+  .brain-map{grid-template-columns:1fr;justify-items:center;gap:14px}
+  .brain-col{width:100%}
+  .brain-links{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- Ícones (SVG inline, sem biblioteca) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></symbol>
+    <symbol id="i-agents" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="3.5" r="1.8"/><circle cx="20.5" cy="17" r="1.8"/><circle cx="3.5" cy="17" r="1.8"/><path d="M12 8.8V5.3M14.4 14l4.4 2M9.6 14l-4.4 2"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/><circle cx="12" cy="12" r="2.4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M14 2.5v5h5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5.5-5.5 3.5 3.5L17 12l3 3.5"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5L13 2.5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.5v5.7c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.5L12 3Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- ===== Navegação ===== -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(168,85,247,.5)" stroke-width="2" stroke-dasharray="52 20"/>
+        <polygon points="50,18 76,50 50,82 24,50" fill="rgba(124,58,237,.35)" stroke="#d8b4fe" stroke-width="2"/>
+        <polygon points="50,34 63,50 50,66 37,50" fill="#a855f7"/>
+        <circle cx="50" cy="50" r="4" fill="#fff"/>
+      </svg>
+      <div>
+        <div class="brand-name">KRAZION <span>NEXUS</span></div>
+        <div class="brand-sub">Krazion Studios</div>
+      </div>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-screen="voz"><svg><use href="#i-voice"/></svg>Voz</button>
+      <button class="nav-btn" data-screen="chat"><svg><use href="#i-chat"/></svg>Chat</button>
+      <button class="nav-btn" data-screen="conversas"><svg><use href="#i-list"/></svg>Conversas</button>
+      <button class="nav-btn nav-secondary" data-screen="memoria"><svg><use href="#i-memory"/></svg>Memória<span class="nav-tag">EM BREVE</span></button>
+      <button class="nav-btn nav-secondary" data-screen="ferramentas"><svg><use href="#i-tools"/></svg>Ferramentas</button>
+      <button class="nav-btn nav-secondary" data-screen="agentes"><svg><use href="#i-agents"/></svg>Agentes</button>
+      <button class="nav-btn" data-screen="brain"><svg><use href="#i-brain"/></svg><span class="lbl-full">KRAZION BRAIN</span><span class="lbl-short">Brain</span><span class="nav-tag">NÚCLEO</span></button>
+      <button class="nav-btn" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-more"/></svg>Mais</button>
+      <button class="nav-btn nav-secondary" data-screen="config"><svg><use href="#i-gear"/></svg>Configurações</button>
+    </nav>
+    <div class="side-foot">
+      <div class="sf-title">Estado do sistema</div>
+      <div class="sf-row"><span class="dot"></span>Interface ativa · v0.1</div>
+      <div class="sf-row"><span class="dot pend" id="sfMotorDot"></span><span id="sfMotor">Motor de IA · aguardando login</span></div>
+      <div class="sf-row"><span class="dot pend" id="sfApiDot"></span><span id="sfApi">KRAZION API · sem sessão</span></div>
+      <div class="sf-user" id="sfUser" hidden></div>
+      <button class="auth-btn" id="sideAuthBtn"><svg><use href="#i-shield"/></svg><span>Entrar</span></button>
+      <button class="auth-btn" id="sideInstallBtn"><svg><use href="#i-install"/></svg><span>Instalar como app</span></button>
+    </div>
+  </aside>
+
+  <div class="more-sheet" id="moreSheet" hidden aria-label="Mais telas">
+    <button class="nav-btn" data-go="memoria"><svg><use href="#i-memory"/></svg>Memória</button>
+    <button class="nav-btn" data-go="ferramentas"><svg><use href="#i-tools"/></svg>Ferramentas</button>
+    <button class="nav-btn" data-go="agentes"><svg><use href="#i-agents"/></svg>Agentes</button>
+    <button class="nav-btn" data-go="config"><svg><use href="#i-gear"/></svg>Configurações</button>
+  </div>
+
+  <div class="main" id="mainScroll">
+    <div class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Abrir menu"><svg><use href="#i-menu"/></svg></button>
+      <div class="tb-title" id="tbTitle">Voz</div>
+      <div class="tb-state"><span class="dot"></span><span id="tbState">Aguardando</span></div>
+      <button class="auth-btn" id="topAuthBtn"><svg><use href="#i-shield"/></svg><span>Entrar</span></button>
+    </div>
+
+    <!-- ===== VOZ: núcleo e controles, sem o chat misturado ===== -->
+    <section class="screen active" id="screen-voz" aria-label="Voz">
+      <div class="voice-layout">
+          <div class="panel core-wrap">
+            <!-- Núcleo de inteligência: avatar visual do NEXUS.
+                 Estrutura preparada para trocar por avatar animado avançado depois. -->
+            <div class="core" id="core" data-state="idle" role="img" aria-label="Núcleo de inteligência do KRAZION NEXUS">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <radialGradient id="gemGrad" cx="38%" cy="30%" r="80%">
+                    <stop offset="0%" stop-color="#e9d5ff"/><stop offset="38%" stop-color="#a855f7"/>
+                    <stop offset="78%" stop-color="#5b21b6"/><stop offset="100%" stop-color="#2e1065"/>
+                  </radialGradient>
+                </defs>
+                <circle class="halo" cx="100" cy="100" r="58"/>
+                <circle class="ring ring-a" cx="100" cy="100" r="94"/>
+                <circle class="ring ring-b" cx="100" cy="100" r="82"/>
+                <circle class="ring ring-c" cx="100" cy="100" r="70"/>
+                <g class="orbit"><circle class="node" cx="100" cy="6" r="4"/><circle class="node2" cx="181" cy="147" r="2.6"/></g>
+                <g class="orbit2"><circle class="node" cx="30" cy="70" r="3"/><circle class="node2" cx="168" cy="58" r="2.2"/></g>
+                <g class="gem">
+                  <polygon class="gem-face" points="100,42 142,100 100,158 58,100" fill="url(#gemGrad)"/>
+                  <polygon class="gem-face" points="100,42 142,100 100,100" fill="rgba(255,255,255,.20)"/>
+                  <polygon class="gem-face" points="100,42 58,100 100,100" fill="rgba(255,255,255,.07)"/>
+                  <polygon class="gem-face" points="58,100 100,158 100,100" fill="rgba(20,5,45,.28)"/>
+                  <polygon class="gem-face" points="142,100 100,158 100,100" fill="rgba(20,5,45,.12)"/>
+                  <circle cx="100" cy="100" r="7" fill="#fff"/>
+                  <circle cx="100" cy="100" r="13" fill="none" stroke="rgba(237,233,255,.75)" stroke-width="1.4"/>
+                </g>
+              </svg>
+            </div>
+            <div class="core-name"><span data-agent-name>KRAZION NEXUS</span></div>
+            <div class="core-state" id="coreState"><span class="dot"></span><span id="coreStateLabel">Aguardando</span></div>
+            <p class="core-desc" id="coreDesc">Toque no microfone e fale, ou abra o chat para escrever.</p>
+          </div>
+
+        <div class="voice-col">
+          <!-- Voz real: Web Speech API do navegador (ouvir + falar em pt-BR) -->
+          <div class="voice" aria-label="Comunicação por voz">
+            <div class="voice-head">
+              <span class="voice-title">Voz</span>
+              <span class="voice-status" id="voiceStatus">voz do aparelho · pt-BR</span>
+            </div>
+            <div class="wave" id="wave" aria-hidden="true"></div>
+            <div class="transcript" id="transcript" aria-live="polite">
+              Toque no microfone e fale em português. Sua fala vira texto, entra na conversa e o NEXUS responde falando.
+            </div>
+            <div class="voice-controls">
+              <button class="stop-btn" id="stopSpeech" disabled><svg><use href="#i-stop"/></svg><span id="stopLabel">Parar fala</span></button>
+              <button class="mic-btn" id="micBtn" aria-label="Ativar microfone"><svg><use href="#i-mic"/></svg></button>
+              <span aria-hidden="true"></span>
+            </div>
+            <div class="voice-settings">
+              <div class="field"><label for="voiceSelect">Voz do NEXUS</label>
+                <select id="voiceSelect"><option value="">Automática (pt-BR do aparelho)</option></select></div>
+              <div class="field"><label for="voiceRate">Velocidade</label>
+                <select id="voiceRate">
+                  <option value="0.85">Calma</option>
+                  <option value="1" selected>Normal</option>
+                  <option value="1.15">Rápida</option>
+                </select></div>
+            </div>
+            <p class="voice-hint" id="voiceHint"></p>
+            <p class="voice-note">Voz grátis do próprio aparelho, sem custo e sem chave. O reconhecimento pode usar o serviço de voz do navegador; nenhum áudio fica guardado nesta página — só o texto entra na conversa.</p>
+          </div>
+          <div class="voice-actions">
+            <button class="btn" id="openChatBtn"><svg><use href="#i-chat"/></svg>Abrir o chat</button>
+            <button class="btn ghost" id="openConvsBtn"><svg><use href="#i-list"/></svg>Minhas conversas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAT: tela própria, rolagem só nas mensagens ===== -->
+    <section class="screen" id="screen-chat" aria-label="Chat">
+        <div class="panel chat-panel" aria-label="Conversa com o NEXUS">
+          <div class="chat-head">
+            <svg class="mini-core" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(168,85,247,.55)" stroke-width="3" stroke-dasharray="52 20"/>
+              <polygon points="50,20 74,50 50,80 26,50" fill="rgba(124,58,237,.4)" stroke="#d8b4fe" stroke-width="2.5"/>
+              <circle cx="50" cy="50" r="5" fill="#fff"/>
+            </svg>
+            <div>
+              <h2 data-agent-name>KRAZION NEXUS</h2>
+              <p id="chatStatus">Faça login para conversar com o NEXUS</p>
+            </div>
+            <div class="head-actions">
+              <button class="icon-btn" id="openVoiceBtn" aria-label="Abrir a aba de voz" title="Voz"><svg><use href="#i-voice"/></svg></button>
+              <button class="icon-btn" id="newChatBtn" aria-label="Nova conversa" title="Nova conversa"><svg><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="composer">
+            <div class="composer-row">
+              <button class="composer-mic" id="composerMic" aria-label="Falar com o NEXUS pelo microfone" title="Falar com o NEXUS"><svg><use href="#i-mic"/></svg></button>
+              <textarea id="composerInput" rows="1" placeholder="Escreva para o NEXUS…" aria-label="Mensagem para o NEXUS"></textarea>
+              <button class="send-btn" id="sendBtn" aria-label="Enviar mensagem"><svg><use href="#i-send"/></svg></button>
+            </div>
+            <p class="composer-hint">Enter envia · Shift + Enter quebra a linha · microfone para falar</p>
+          </div>
+        </div>
+    </section>
+
+    <!-- ===== CONVERSAS ===== -->
+    <section class="screen" id="screen-conversas" aria-label="Conversas">
+      <div class="screen-head">
+        <h1>Conversas</h1>
+        <p>Suas conversas reais, guardadas na sua conta pela KRAZION API. Toque em uma para abrir e continuar de onde parou.</p>
+      </div>
+      <div class="search-row">
+        <input type="search" id="convSearch" placeholder="Buscar nas conversas…" aria-label="Buscar nas conversas">
+        <button class="btn" id="newConvBtn"><svg><use href="#i-plus"/></svg>Nova conversa</button>
+      </div>
+      <div class="list" id="convList"></div>
+    </section>
+
+    <!-- ===== MEMÓRIA ===== -->
+    <section class="screen" id="screen-memoria" aria-label="Memória">
+      <div class="screen-head">
+        <h1>Memória</h1>
+        <p>O que o NEXUS lembrar de você e dos projetos da KRAZION ficará aqui, organizado por tipo. A persistência entra com o Supabase, pela KRAZION API.</p>
+      </div>
+      <div class="grid c3">
+        <div class="card"><div class="card-ico"><svg><use href="#i-chat"/></svg></div>
+          <h3>Conversas</h3><p>Resumos e decisões importantes das conversas, para o NEXUS continuar de onde parou.</p>
+          <span class="badge pend">A conectar</span></div>
+        <div class="card"><div class="card-ico"><svg><use href="#i-gear"/></svg></div>
+          <h3>Preferências</h3><p>Jeito de responder, temas favoritos e regras que você definir para o agente.</p>
+          <span class="badge pend">A conectar</span></div>
+        <div class="card"><div class="card-ico"><svg><use href="#i-agents"/></svg></div>
+          <h3>Projetos KRAZION</h3><p>Contexto dos projetos da casa — AnimeX Royal, FENDATERRA e o que vier depois.</p>
+          <span class="badge pend">A conectar</span></div>
+      </div>
+      <div class="empty" style="margin-top:16px">
+        <h3>Nenhuma memória guardada ainda</h3>
+        <p>Esta é a estrutura visual da memória. Nada é salvo nesta versão — o armazenamento real será ligado ao Supabase na etapa de integração, sem chaves secretas no navegador.</p>
+      </div>
+    </section>
+
+    <!-- ===== FERRAMENTAS ===== -->
+    <section class="screen" id="screen-ferramentas" aria-label="Ferramentas">
+      <div class="screen-head">
+        <h1>Ferramentas</h1>
+        <p>Capacidades que o NEXUS poderá acionar durante uma tarefa. Toque em uma para ver o plano de cada uma.</p>
+      </div>
+      <div class="grid c3" id="toolsGrid"></div>
+      <div class="panel" id="toolDetail" style="margin-top:16px" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== AGENTES ===== -->
+    <section class="screen" id="screen-agentes" aria-label="Agentes">
+      <div class="screen-head">
+        <h1>Agentes</h1>
+        <p>O NEXUS é o agente principal. Agentes especialistas poderão ser chamados por ele para tarefas específicas, sob o mesmo núcleo.</p>
+      </div>
+      <div class="grid c2">
+        <div class="card"><div class="card-ico"><svg><use href="#i-brain"/></svg></div>
+          <h3><span data-agent-name>KRAZION NEXUS</span> · Principal</h3>
+          <p>Conversa, entende o pedido, decide o caminho e coordena as ferramentas e os demais agentes.</p>
+          <span class="badge ready">Interface pronta</span></div>
+        <div class="card"><div class="card-ico"><svg><use href="#i-code"/></svg></div>
+          <h3>Especialista em Código</h3>
+          <p>Programação, revisão e diagnóstico dos projetos da KRAZION STUDIOS.</p>
+          <span class="badge pend">Em preparação</span></div>
+        <div class="card"><div class="card-ico"><svg><use href="#i-globe"/></svg></div>
+          <h3>Pesquisa</h3>
+          <p>Busca, leitura de fontes e resumos com referências para decidir com base real.</p>
+          <span class="badge pend">Em preparação</span></div>
+        <div class="card"><div class="card-ico"><svg><use href="#i-image"/></svg></div>
+          <h3>Criativo</h3>
+          <p>Ideias, roteiros, textos e direção visual para os universos da KRAZION.</p>
+          <span class="badge pend">Em preparação</span></div>
+      </div>
+    </section>
+
+    <!-- ===== KRAZION BRAIN ===== -->
+    <section class="screen" id="screen-brain" aria-label="KRAZION BRAIN">
+      <div class="screen-head">
+        <h1>KRAZION BRAIN</h1>
+        <p>O cérebro por trás do NEXUS: modelo de IA, memória e ferramentas conectados pela infraestrutura que a KRAZION já tem — sem criar outra API.</p>
+      </div>
+      <div class="panel">
+        <div class="brain-map">
+          <div class="brain-col">
+            <div class="brain-node"><h3>Modelo de IA</h3><p>O motor de raciocínio e linguagem do agente, respondendo pelo chat após o login.</p><span class="badge pend">Interface ligada · aguardando API</span></div>
+            <div class="brain-node"><h3>Voz</h3><p>Reconhecimento de fala e leitura da resposta, em português, pela voz do aparelho.</p><span class="badge ready">Ligada · grátis</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="brain-links" aria-hidden="true">···</span>
+            <svg class="brain-core" viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="94" fill="none" stroke="rgba(168,85,247,.5)" stroke-width="2" stroke-dasharray="70 26"/>
+              <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(216,180,254,.35)" stroke-width="1.5" stroke-dasharray="8 14"/>
+              <polygon points="100,44 140,100 100,156 60,100" fill="rgba(124,58,237,.35)" stroke="#d8b4fe" stroke-width="2"/>
+              <circle cx="100" cy="100" r="7" fill="#fff"/>
+            </svg>
+            <span class="brain-links" aria-hidden="true">···</span>
+          </div>
+          <div class="brain-col">
+            <div class="brain-node"><h3>KRAZION API</h3><p>Login, conversas e chat reais passam por ela, com sessão protegida.</p><span class="badge pend">Interface ligada · aguardando liberação</span></div>
+            <div class="brain-node"><h3>Supabase</h3><p>Contas, conversas e mensagens com acesso protegido por usuário.</p><span class="badge pend">Via KRAZION API</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2 class="section-title">Rota de construção</h2>
+        <div class="steps">
+          <div class="step done"><div class="step-num">1</div><div>
+            <h3>Interface e identidade visual</h3><p>Esta versão: núcleo animado, chat, voz visual e todas as telas navegáveis.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div>
+            <h3>Motor de inteligência</h3><p>Chat ligado nesta interface; a resposta real depende da rota de login e do CORS liberados na KRAZION API.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div>
+            <h3>KRAZION API + Supabase</h3><p>Login, conversas e histórico prontos nesta interface, aguardando a liberação do servidor para valer.</p></div></div>
+          <div class="step done"><div class="step-num">4</div><div>
+            <h3>Voz completa</h3><p>Ligada: ouvir, transcrever, responder falando — com interrupção a qualquer momento, usando a voz grátis do aparelho.</p></div></div>
+          <div class="step"><div class="step-num">5</div><div>
+            <h3>APK Android</h3><p>Versão instalável depois da validação da versão web, leve para aparelhos de entrada.</p></div></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2 class="section-title">Pontos de integração preparados</h2>
+        <div class="kv"><span>Módulo de conversa</span><b class="mono">NexusChat → KRAZION API · ligado</b></div>
+        <div class="kv"><span>Módulo de voz</span><b class="mono">NexusVoice → voz do navegador · ligado</b></div>
+        <div class="kv"><span>Módulo de memória</span><b class="mono">NexusMemory → Supabase</b></div>
+        <div class="kv"><span>Segurança</span><b>Nenhuma chave secreta no navegador</b></div>
+      </div>
+    </section>
+
+    <!-- ===== CONFIGURAÇÕES ===== -->
+    <section class="screen" id="screen-config" aria-label="Configurações">
+      <div class="screen-head">
+        <h1>Configurações</h1>
+        <p>Identidade e comportamento do NEXUS. Nesta versão, os ajustes valem para esta sessão; a gravação permanente entra com a conta e a memória.</p>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <h2 class="section-title">Conta</h2>
+        <div class="account-row">
+          <div class="acc-text">
+            <h3 id="accTitle">Você não está conectado</h3>
+            <p id="accDesc">Entre com sua conta KRAZION para conversar com o NEXUS e ver seu histórico.</p>
+          </div>
+          <button class="btn" id="accAuthBtn"><svg><use href="#i-shield"/></svg><span>Entrar</span></button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <h2 class="section-title">Instalar como app</h2>
+        <div class="install-row">
+          <img class="app-icon" src="icon.svg" alt="Ícone do app KRAZION NEXUS: núcleo roxo com anéis orbitais" width="64" height="64">
+          <div class="acc-text">
+            <h3 id="installTitle">Leve o NEXUS para a tela inicial</h3>
+            <p id="installDesc">Instalado, o NEXUS abre em tela cheia, sem a barra do navegador, com o ícone próprio na tela inicial — igual a um app.</p>
+          </div>
+          <button class="btn" id="installBtn"><svg><use href="#i-install"/></svg><span>Instalar como app</span></button>
+        </div>
+        <ol class="install-steps" id="installSteps" hidden></ol>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px">
+        <h2 class="section-title">Identidade e personalidade</h2>
+        <div class="form-grid">
+          <div class="field"><label for="cfgName">Nome do agente</label>
+            <input id="cfgName" type="text" value="KRAZION NEXUS" maxlength="32"></div>
+          <div class="field"><label for="cfgPersonality">Personalidade</label>
+            <select id="cfgPersonality">
+              <option>Direta e parceira</option><option>Calma e didática</option>
+              <option>Criativa e ousada</option><option>Formal e precisa</option>
+            </select></div>
+          <div class="field"><label for="cfgVoice">Voz</label>
+            <select id="cfgVoice">
+              <option value="">Automática (pt-BR do aparelho)</option>
+            </select>
+            <span class="hint">Vozes em português instaladas neste aparelho. Trocar aqui vale também na aba Voz.</span></div>
+          <div class="field"><label for="cfgModel">Modelo de IA</label>
+            <select id="cfgModel">
+              <option>A definir na integração</option>
+            </select>
+            <span class="hint">O modelo será ligado pelo KRAZION BRAIN, via KRAZION API.</span></div>
+          <div class="field full"><label for="cfgBehavior">Comportamento</label>
+            <textarea id="cfgBehavior" rows="3">Responder em português, com clareza e sem enrolação. Avisar antes de ações importantes e nunca executar sem aprovação.</textarea></div>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="applyCfg">Aplicar nesta sessão</button>
+          <button class="btn ghost" id="resetCfg">Restaurar padrão</button>
+        </div>
+      </div>
+
+      <div class="grid c2">
+        <div class="panel">
+          <h2 class="section-title">Preferências</h2>
+          <div class="switch-row"><div class="sw-text"><h3>Memória ativa</h3>
+            <p>Permitir que o NEXUS guarde contexto entre conversas (quando conectado).</p></div>
+            <button class="switch" role="switch" aria-checked="true" data-pref="memory" aria-label="Memória ativa"></button></div>
+          <div class="switch-row"><div class="sw-text"><h3>Responder por voz</h3>
+            <p>Falar também as respostas do chat digitado. Falando pelo microfone, a resposta já vem em voz.</p></div>
+            <button class="switch" role="switch" aria-checked="false" data-pref="voiceReply" aria-label="Responder por voz"></button></div>
+          <div class="switch-row"><div class="sw-text"><h3>Reduzir animações</h3>
+            <p>Para aparelhos fracos ou bateria baixa: pausa o movimento do núcleo e das ondas.</p></div>
+            <button class="switch" role="switch" aria-checked="false" data-pref="reduced" aria-label="Reduzir animações"></button></div>
+          <div class="switch-row"><div class="sw-text"><h3>Confirmação antes de executar</h3>
+            <p>O NEXUS pede aprovação antes de ações que mudam alguma coisa.</p></div>
+            <button class="switch" role="switch" aria-checked="true" data-pref="confirm" aria-label="Confirmação antes de executar"></button></div>
+        </div>
+        <div class="panel">
+          <h2 class="section-title">Sobre esta versão</h2>
+          <div class="kv"><span>Produto</span><b>KRAZION NEXUS</b></div>
+          <div class="kv"><span>Estúdio</span><b>KRAZION STUDIOS</b></div>
+          <div class="kv"><span>Versão da interface</span><b class="mono">0.1.0</b></div>
+          <div class="kv"><span>Motor de IA</span><b>Via KRAZION API · após login</b></div>
+          <div class="kv"><span>Voz</span><b>Do aparelho · pt-BR · grátis</b></div>
+          <div class="kv"><span>Conversas</span><b>Guardadas na conta</b></div>
+          <div class="kv"><span>Instalação</span><b>App instalável (PWA)</b></div>
+          <div class="kv"><span>Fundação estudada</span><b>OpenUltron · Apache 2.0</b></div>
+          <p style="margin:14px 0 0;font-size:12.5px;color:var(--faint);line-height:1.6">
+            O reaproveitamento do código público do OpenUltron será feito respeitando a licença Apache 2.0,
+            os créditos e as licenças das dependências, com identidade visual própria da KRAZION.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+
+<!-- ===== LOGIN REAL (KRAZION API) ===== -->
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <form class="auth-card" id="loginForm" novalidate>
+    <svg class="auth-mark" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(168,85,247,.55)" stroke-width="2.5" stroke-dasharray="52 20"/>
+      <polygon points="50,16 78,50 50,84 22,50" fill="rgba(124,58,237,.38)" stroke="#d8b4fe" stroke-width="2"/>
+      <polygon points="50,33 64,50 50,67 36,50" fill="#a855f7"/>
+      <circle cx="50" cy="50" r="4" fill="#fff"/>
+    </svg>
+    <h2 id="authTitle">KRAZION <span>NEXUS</span></h2>
+    <p class="auth-sub">Entre com sua conta para conversar com o NEXUS de verdade, com seu histórico guardado.</p>
+    <div class="auth-err" id="authError" role="alert"></div>
+    <div class="field"><label for="loginEmail">E-mail</label>
+      <input id="loginEmail" type="email" autocomplete="username" inputmode="email"
+             placeholder="seu@email.com" required></div>
+    <div class="field"><label for="loginPassword">Senha</label>
+      <input id="loginPassword" type="password" autocomplete="current-password"
+             placeholder="Sua senha" required></div>
+    <button class="btn auth-submit" id="loginSubmit" type="submit">Entrar no NEXUS</button>
+    <button class="auth-skip" id="authSkip" type="button">Continuar sem entrar</button>
+    <p class="auth-note">Sua senha vai direto para a KRAZION API e nunca fica guardada nesta página.
+      A sessão fica neste navegador até você sair. Se o servidor ainda não tiver liberado esta página, o motivo aparece aqui em cima.</p>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   KRAZION NEXUS — lógica da interface (JavaScript puro)
+   Módulos: NexusState · Navigation · NexusChat · NexusVoice
+            Conversations · Tools · Settings
+   Integração real (sem chaves no navegador):
+   Login/chat/conversas → KRAZION API (sessão Bearer + refresh)
+   NexusVoice           → Web Speech API do navegador (ouvir + falar)
+   NexusMemory          → Supabase via KRAZION API (futuro)
+   ============================================================ */
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+function nowTime(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function esc(t){return t.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* ---------- NexusState: estados do núcleo ---------- */
+var STATES={
+  idle:      {label:"Aguardando", desc:"Toque no microfone e fale, ou abra o chat para escrever.", voice:"voz do aparelho · pt-BR"},
+  listening: {label:"Ouvindo",    desc:"Estou ouvindo — fale em português e pause no fim da frase.", voice:"ouvindo… fale agora"},
+  thinking:  {label:"Pensando",   desc:"Sua fala entrou na conversa. Preparando a resposta…", voice:"pensando…"},
+  responding:{label:"Falando",    desc:"O NEXUS está lendo a resposta em voz alta.", voice:"NEXUS falando…"},
+  executing: {label:"Executando", desc:"Executando uma tarefa com as ferramentas do NEXUS.", voice:"tarefa em andamento"},
+  error:     {label:"Erro",       desc:"Algo interrompeu o núcleo. Veja o aviso abaixo e tente de novo.", voice:"algo deu errado"}
+};
+var NexusState={
+  current:"idle",
+  set:function(state){
+    if(!STATES[state])return;
+    this.current=state;
+    $("#core").setAttribute("data-state",state);
+    $("#coreStateLabel").textContent=STATES[state].label;
+    $("#coreState").classList.toggle("err",state==="error");
+    $("#coreDesc").textContent=STATES[state].desc;
+    $("#voiceStatus").textContent=STATES[state].voice;
+    $("#tbState").textContent=STATES[state].label;
+    NexusVoice.reflect(state);
+  }
+};
+/* ---------- Navigation ---------- */
+var TITLES={voz:"Voz",chat:"Chat",conversas:"Conversas",memoria:"Memória",ferramentas:"Ferramentas",
+            agentes:"Agentes",brain:"KRAZION BRAIN",config:"Configurações"};
+function goTo(screen){
+  $$(".screen").forEach(function(s){s.classList.toggle("active",s.id==="screen-"+screen)});
+  $$("#mainNav .nav-btn").forEach(function(b){b.classList.toggle("active",b.dataset.screen===screen)});
+  $$("#moreSheet .nav-btn").forEach(function(b){b.classList.toggle("active",b.dataset.go===screen)});
+  var secondary={memoria:1,ferramentas:1,agentes:1,config:1};
+  $("#moreBtn").classList.toggle("active",!!secondary[screen]);
+  $("#tbTitle").textContent=TITLES[screen]||screen;
+  $("#mainScroll").scrollTop=0;
+  closeMoreSheet();
+  closeMenu();
+}
+$("#mainNav").addEventListener("click",function(e){
+  var b=e.target.closest(".nav-btn");if(!b)return;
+  if(b.id==="moreBtn"){toggleMoreSheet();return}
+  goTo(b.dataset.screen);
+});
+function closeMoreSheet(){
+  $("#moreSheet").hidden=true;
+  $("#moreBtn").setAttribute("aria-expanded","false");
+}
+function toggleMoreSheet(){
+  var s=$("#moreSheet");s.hidden=!s.hidden;
+  $("#moreBtn").setAttribute("aria-expanded",s.hidden?"false":"true");
+}
+$("#moreSheet").addEventListener("click",function(e){
+  var b=e.target.closest("[data-go]");if(b)goTo(b.dataset.go);
+});
+$("#openChatBtn").addEventListener("click",function(){goTo("chat")});
+$("#openConvsBtn").addEventListener("click",function(){goTo("conversas")});
+$("#openVoiceBtn").addEventListener("click",function(){goTo("voz")});
+function closeMenu(){$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show")}
+$("#menuBtn").addEventListener("click",function(){
+  $("#sidebar").classList.add("open");$("#scrim").classList.add("show");
+});
+$("#scrim").addEventListener("click",closeMenu);
+
+/* ---------- NexusVoice: voz grátis real (Web Speech API) ----------
+   Ouvir: SpeechRecognition em pt-BR (Chrome/Android).
+   Falar: speechSynthesis em pt-BR, com a voz do próprio aparelho.
+   Sem custo, sem chave e sem áudio guardado: só o texto transcrito
+   entra na conversa real pela KRAZION API. */
+var SpeechRecCtor=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+var synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+var voiceReplyPref=false;   /* falar também as respostas do chat digitado */
+var wave=$("#wave");
+for(var wi=0;wi<27;wi++){var bar=document.createElement("i");
+  bar.style.animationDelay=(Math.abs(wi-13)*0.055)+"s";
+  bar.style.height=(7+Math.max(0,16-Math.abs(wi-13)*1.15))+"px";
+  wave.appendChild(bar)}
+
+var NexusVoice={
+  listening:false,speaking:false,recognition:null,origin:"voz",
+  lastTranscript:"",baseText:"",sent:false,manualStop:false,errorShown:false,
+  voices:[],speakToken:0,
+
+  reflect:function(state){
+    wave.classList.toggle("live",state==="listening"||state==="responding");
+    var stop=$("#stopSpeech");
+    stop.disabled=!(this.listening||this.speaking);
+    $("#stopLabel").textContent=this.listening?"Parar escuta":"Parar fala";
+    $("#micBtn").classList.toggle("live",this.listening);
+    $("#micBtn").setAttribute("aria-label",
+      this.listening?"Parar de ouvir e enviar":"Ativar microfone");
+    $("#composerMic").classList.toggle("live",this.listening);
+    $("#composerMic").setAttribute("aria-label",
+      this.listening?"Parar de ouvir e enviar":"Falar com o NEXUS pelo microfone");
+  },
+  setTranscript:function(html){$("#transcript").innerHTML=html},
+
+  /* ----- vozes do aparelho ----- */
+  loadVoices:function(){
+    var hint=$("#voiceHint");
+    if(!synth){
+      hint.textContent="Este navegador não suporta leitura em voz alta; as respostas seguem em texto.";
+      $("#voiceSelect").disabled=true;$("#cfgVoice").disabled=true;
+      $("#voiceRate").disabled=true;
+      return;
+    }
+    var pt=(synth.getVoices()||[]).filter(function(v){return /^pt/i.test(v.lang||"")});
+    pt.sort(function(a,b){
+      var ab=/^pt[-_]BR/i.test(a.lang)?0:1,bb=/^pt[-_]BR/i.test(b.lang)?0:1;
+      return ab-bb||a.name.localeCompare(b.name);
+    });
+    this.voices=pt;
+    ["#voiceSelect","#cfgVoice"].forEach(function(sel){
+      var el=$(sel),atual=el.value;
+      el.innerHTML='<option value="">Automática (pt-BR do aparelho)</option>';
+      pt.forEach(function(v){
+        var o=document.createElement("option");
+        o.value=v.voiceURI;o.textContent=v.name+" · "+v.lang;
+        el.appendChild(o);
+      });
+      el.value=atual;
+      if(el.selectedIndex<0)el.selectedIndex=0;
+    });
+    hint.textContent=pt.length
+      ?pt.length+(pt.length===1?" voz em português neste aparelho.":" vozes em português neste aparelho.")
+      :"Nenhuma voz em português listada; o aparelho usa a voz padrão dele.";
+  },
+  selectedVoice:function(){
+    var uri=$("#voiceSelect").value;
+    for(var i=0;i<this.voices.length;i++)
+      if(this.voices[i].voiceURI===uri)return this.voices[i];
+    return null;
+  },
+  pickVoice:function(changedEl){
+    var other=changedEl.id==="voiceSelect"?$("#cfgVoice"):$("#voiceSelect");
+    other.value=changedEl.value;
+    if(other.selectedIndex<0)other.selectedIndex=0;
+    this.speak("Olá, eu sou o "+agentName+".");
+  },
+
+  /* ----- falar (síntese) ----- */
+  cleanForSpeech:function(text){
+    return String(text||"")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+      .replace(/[*_#>`~]/g,"")
+      .replace(/\s+/g," ").trim();
+  },
+  speak:function(text,onDone){
+    var clean=this.cleanForSpeech(text);
+    if(!synth||!clean){if(onDone)onDone();return false}
+    this.stopSpeaking(true);
+    var token=++this.speakToken;
+    /* Frases curtas: o Chrome corta falas muito longas de uma vez */
+    var chunks=[],rest=clean;
+    while(rest.length>180){
+      var cut=rest.lastIndexOf(". ",180);
+      if(cut<60)cut=rest.lastIndexOf(" ",180);
+      if(cut<60)cut=180;
+      chunks.push(rest.slice(0,cut+1).trim());
+      rest=rest.slice(cut+1).trim();
+    }
+    if(rest)chunks.push(rest);
+    var self=this,pending=chunks.length,voice=this.selectedVoice();
+    var rate=parseFloat($("#voiceRate").value)||1;
+    this.speaking=true;
+    NexusState.set("responding");
+    chunks.forEach(function(chunk){
+      var u=new SpeechSynthesisUtterance(chunk);
+      u.lang="pt-BR";u.rate=rate;
+      if(voice)u.voice=voice;
+      var done=function(){
+        if(token!==self.speakToken)return;
+        if(--pending<=0){
+          self.speaking=false;
+          if(onDone)onDone();
+          else if(NexusState.current==="responding")NexusState.set("idle");
+          self.reflect(NexusState.current);
+        }
+      };
+      u.onend=done;u.onerror=done;
+      synth.speak(u);
+    });
+    return true;
+  },
+  stopSpeaking:function(silent){
+    this.speakToken++;
+    if(synth)synth.cancel();
+    var was=this.speaking;
+    this.speaking=false;
+    if(NexusState.current==="responding")NexusState.set("idle");
+    this.reflect(NexusState.current);
+    if(was&&!silent){
+      this.setTranscript("Fala interrompida. Toque no microfone para falar de novo.");
+      toast("Fala interrompida");
+    }
+  },
+
+  /* ----- ouvir (reconhecimento) ----- */
+  fail:function(msg){
+    this.setTranscript("<b>Ops.</b> "+esc(msg));
+    if(this.origin==="chat"){toast(msg);reflectAuth()}
+    NexusState.set("error");
+    setTimeout(function(){
+      if(NexusState.current==="error")NexusState.set("idle");
+    },3200);
+  },
+  toggleMic:function(origin){
+    if(this.listening){this.finishListening(true);return}
+    this.startListening(origin||"voz");
+  },
+  startListening:function(origin){
+    this.origin=origin;
+    if(busy){toast("O NEXUS ainda está pensando. Aguarde a resposta.");return}
+    if(!(session&&session.accessToken)){
+      var msg="Entre na sua conta para falar com o NEXUS — a conversa por voz usa a mesma conta do chat.";
+      if(origin==="voz")this.setTranscript("<b>Precisa entrar.</b> "+esc(msg));
+      toast(msg);openLogin();return;
+    }
+    if(!SpeechRecCtor){
+      this.fail("Este navegador não suporta reconhecimento de fala. "+
+        "Abra o NEXUS no Chrome do Android para falar pelo microfone; "+
+        "a leitura das respostas e o chat escrito seguem funcionando.");
+      return;
+    }
+    if(this.speaking)this.stopSpeaking(true);
+    var rec=new SpeechRecCtor();
+    rec.lang="pt-BR";rec.interimResults=true;rec.continuous=false;
+    rec.maxAlternatives=1;
+    this.recognition=rec;
+    this.lastTranscript="";this.sent=false;
+    this.manualStop=false;this.errorShown=false;
+    this.baseText=(origin==="chat"&&input.value.trim())
+      ?input.value.replace(/\s+$/,"")+" ":"";
+    var self=this;
+    rec.onstart=function(){
+      self.listening=true;
+      NexusState.set("listening");
+      if(origin==="voz")
+        self.setTranscript("<b>Ouvindo…</b> Fale agora, em português.");
+      else $("#chatStatus").textContent="Ouvindo… fale agora";
+      self.reflect("listening");
+    };
+    rec.onresult=function(ev){
+      var finalText="",interim="";
+      for(var i=0;i<ev.results.length;i++){
+        var r=ev.results[i];
+        if(r.isFinal)finalText+=r[0].transcript;
+        else interim+=r[0].transcript;
+      }
+      var heard=(finalText+" "+interim).replace(/\s+/g," ").trim();
+      self.lastTranscript=heard;
+      if(origin==="voz"){
+        self.setTranscript("<b>Você:</b> "+esc(heard)+(finalText?"":" …"));
+      }else{
+        input.value=self.baseText+heard;autoGrow();
+      }
+      if(finalText.trim()&&!self.sent){
+        self.sent=true;
+        try{rec.stop()}catch(e){}
+        self.sendVoice(finalText.replace(/\s+/g," ").trim());
+      }
+    };
+    rec.onerror=function(ev){
+      self.listening=false;
+      if(self.manualStop||ev.error==="aborted")return;
+      self.errorShown=true;
+      self.restoreComposer();
+      var msgs={
+        "not-allowed":"Permissão de microfone negada. Toque no cadeado ou nas permissões do navegador/app, libere o microfone para esta página e tente de novo.",
+        "service-not-allowed":"O navegador bloqueou o reconhecimento de fala nesta página. Libere o microfone nas permissões e tente de novo.",
+        "no-speech":"Não ouvi nada. Toque no microfone e fale perto do aparelho.",
+        "audio-capture":"Não encontrei um microfone neste aparelho.",
+        "network":"O serviço de reconhecimento de fala falhou — confira a conexão e tente de novo.",
+        "language-not-supported":"Este aparelho não tem reconhecimento de fala em português instalado."
+      };
+      self.fail(msgs[ev.error]||("O microfone falhou ("+ev.error+"). Tente de novo."));
+    };
+    rec.onend=function(){
+      var wasListening=self.listening;
+      self.listening=false;self.recognition=null;
+      if(self.sent||self.errorShown||self.manualStop){
+        self.reflect(NexusState.current);return;
+      }
+      if(wasListening&&NexusState.current==="listening"){
+        self.restoreComposer();
+        if(origin==="voz")
+          self.setTranscript("Não ouvi nada. Toque no microfone e fale em português.");
+        else{toast("Não ouvi nada. Toque no microfone e fale de novo.");reflectAuth()}
+        NexusState.set("idle");
+      }
+      self.reflect(NexusState.current);
+    };
+    try{rec.start()}
+    catch(e){this.fail("Não consegui abrir o microfone agora. Tente de novo em instantes.")}
+  },
+  restoreComposer:function(){
+    if(this.origin==="chat"){input.value=this.baseText.replace(/\s+$/,"");autoGrow()}
+  },
+  finishListening:function(sendIt){
+    if(!this.listening)return;
+    var rec=this.recognition;
+    if(sendIt&&this.lastTranscript&&!this.sent){
+      this.sent=true;
+      if(rec)try{rec.stop()}catch(e){}
+      this.sendVoice(this.lastTranscript);
+      return;
+    }
+    this.manualStop=true;
+    if(rec)try{rec.abort()}catch(e){}
+    this.listening=false;this.recognition=null;
+    this.restoreComposer();
+    this.setTranscript("Escuta encerrada. Toque no microfone para falar de novo.");
+    if(this.origin==="chat")reflectAuth();
+    NexusState.set("idle");
+    this.reflect("idle");
+  },
+  sendVoice:function(text){
+    this.listening=false;
+    this.reflect(NexusState.current);
+    if(this.origin==="chat"){input.value="";autoGrow()}
+    this.setTranscript("<b>Você:</b> "+esc(text));
+    var ok=NexusChat.send(text,false,{speak:true,origin:this.origin});
+    if(!ok)this.setTranscript("<b>Você:</b> "+esc(text)+
+      "<br>Não consegui enviar agora — veja o aviso e tente de novo.");
+  },
+  stopAll:function(){
+    if(this.listening)this.finishListening(false);
+    else if(this.speaking)this.stopSpeaking(false);
+  }
+};
+$("#micBtn").addEventListener("click",function(){NexusVoice.toggleMic("voz")});
+$("#composerMic").addEventListener("click",function(){NexusVoice.toggleMic("chat")});
+$("#stopSpeech").addEventListener("click",function(){NexusVoice.stopAll()});
+$("#voiceSelect").addEventListener("change",function(){NexusVoice.pickVoice(this)});
+$("#cfgVoice").addEventListener("change",function(){NexusVoice.pickVoice(this)});
+NexusVoice.loadVoices();
+if(synth&&synth.addEventListener)
+  synth.addEventListener("voiceschanged",function(){NexusVoice.loadVoices()});
+if(!SpeechRecCtor){
+  $("#voiceStatus").textContent="microfone indisponível neste navegador";
+  NexusVoice.setTranscript("Este navegador não suporta reconhecimento de fala. "+
+    "No Chrome do Android o microfone funciona; aqui, use o chat escrito — "+
+    "e, com “Responder por voz” ligado nas Configurações, o NEXUS lê as respostas.");
+}
+
+/* ---------- KRAZION API: sessão, login e chat reais ----------
+   Base pública da API. Nenhuma chave de IA/banco e nenhuma senha
+   ficam no código: a senha só trafega no POST de login e o token
+   de acesso vive em memória; só o refresh token + dados básicos
+   do usuário persistem neste navegador para manter a sessão. */
+var API_BASE="https://krazion-api.onrender.com";
+var SESSION_KEY="krazion-nexus-sessao-v1";
+var agentName="KRAZION NEXUS";
+var messagesEl=$("#messages");
+var session=null;            /* {accessToken, refreshToken, usuario} */
+var conversations=[];        /* conversas reais da conta */
+var activeConv=null;
+var busy=false, convLoading=false;
+var currentUser=null;
+
+function saveSession(){
+  try{
+    if(session&&session.refreshToken){
+      localStorage.setItem(SESSION_KEY,JSON.stringify({
+        refreshToken:session.refreshToken,usuario:session.usuario||null}));
+    }else localStorage.removeItem(SESSION_KEY);
+  }catch(e){}
+}
+function loadStoredSession(){
+  try{
+    var raw=localStorage.getItem(SESSION_KEY);
+    if(!raw)return null;
+    var d=JSON.parse(raw);
+    return d&&d.refreshToken?d:null;
+  }catch(e){return null}
+}
+function clearSession(){
+  session=null;currentUser=null;conversations=[];activeConv=null;
+  saveSession();reflectAuth();
+}
+function userLabel(u){
+  if(!u)return "";
+  return u.nome||u.name||u.email||u.id||"Conta KRAZION";
+}
+function reflectAuth(){
+  var logged=!!(session&&session.accessToken);
+  ["#sideAuthBtn","#topAuthBtn","#accAuthBtn"].forEach(function(sel){
+    var b=$(sel);if(!b)return;
+    b.querySelector("span").textContent=logged?"Sair":"Entrar";
+  });
+  var sf=$("#sfUser");
+  if(logged&&currentUser){sf.hidden=false;sf.textContent=userLabel(currentUser)}
+  else{sf.hidden=true;sf.textContent=""}
+  $("#sfMotorDot").className="dot"+(logged?"":" pend");
+  $("#sfMotor").textContent=logged?"Motor de IA · conectado":"Motor de IA · aguardando login";
+  $("#sfApiDot").className="dot"+(logged?"":" pend");
+  $("#sfApi").textContent=logged?"KRAZION API · sessão ativa":"KRAZION API · sem sessão";
+  $("#accTitle").textContent=logged?("Conectado como "+userLabel(currentUser)):"Você não está conectado";
+  $("#accDesc").textContent=logged
+    ?"Suas conversas ficam guardadas nesta conta. Sair encerra a sessão neste navegador."
+    :"Entre com sua conta KRAZION para conversar com o NEXUS e ver seu histórico.";
+  if(!busy)$("#chatStatus").textContent=logged
+    ?"Conectado · respondendo pela KRAZION API"
+    :"Faça login para conversar com o NEXUS";
+}
+
+/* Erro de API com status e mensagem amigável */
+function apiError(status,message){var e=new Error(message);e.status=status;return e}
+function friendlyError(err,context){
+  if(err&&err.name==="AbortError")
+    return "A KRAZION API demorou demais para responder. O servidor pode estar acordando — tente de novo em instantes.";
+  if(err&&err.status===401)
+    return context==="login"
+      ?"E-mail ou senha incorretos. Confira e tente de novo."
+      :"Sua sessão expirou. Entre de novo para continuar.";
+  if(err&&err.status===404)
+    return "A rota "+(context==="login"?"de login":"pedida")+" ainda não responde na KRAZION API (404). "+
+      "O backend precisa publicar esse endpoint para o acesso funcionar.";
+  if(err&&err.status===429)
+    return "Muitas tentativas em pouco tempo. Aguarde um pouco e tente de novo.";
+  if(err&&err.status)
+    return (err.message&&err.message!=="Failed to fetch"?err.message:"A KRAZION API retornou um erro ("+err.status+").");
+  return "Não consegui falar com a KRAZION API. Pode ser conexão ou o CORS do servidor "+
+    "(a origem desta página precisa estar liberada em CORS_ORIGINS no Render).";
+}
+
+/* fetch com timeout generoso: o Render gratuito pode levar ~50s para acordar */
+function rawFetch(path,options){
+  options=options||{};
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},90000):null;
+  var opts={method:options.method||"GET",headers:options.headers||{}};
+  if(ctrl)opts.signal=ctrl.signal;
+  if(options.body!==undefined){opts.body=JSON.stringify(options.body);
+    opts.headers["Content-Type"]="application/json"}
+  return fetch(API_BASE+path,opts).then(function(res){
+    if(timer)clearTimeout(timer);
+    return res.text().then(function(txt){
+      var data=null;try{data=txt?JSON.parse(txt):null}catch(e){}
+      if(!res.ok){
+        var msg=(data&&(data.mensagem||data.message||data.erro))||("Erro "+res.status);
+        throw apiError(res.status,msg);
+      }
+      return data;
+    });
+  },function(err){if(timer)clearTimeout(timer);throw err});
+}
+function applySessionPayload(data){
+  var sess=data&&(data.sessao||data.session||data);
+  if(!sess||!sess.accessToken)return false;
+  session={accessToken:sess.accessToken,
+           refreshToken:sess.refreshToken||(session&&session.refreshToken)||null,
+           usuario:sess.usuario||sess.user||(session&&session.usuario)||null};
+  if(session.usuario)currentUser=session.usuario;
+  saveSession();reflectAuth();
+  return true;
+}
+var refreshing=null;
+function refreshSession(){
+  if(refreshing)return refreshing;
+  var token=session&&session.refreshToken;
+  if(!token){
+    var stored=loadStoredSession();
+    token=stored&&stored.refreshToken;
+    if(stored&&stored.usuario)currentUser=stored.usuario;
+  }
+  if(!token)return Promise.reject(apiError(401,"Sem sessão para renovar."));
+  refreshing=rawFetch("/api/auth/refresh",{method:"POST",body:{refreshToken:token}})
+    .then(function(data){
+      refreshing=null;
+      if(!applySessionPayload(data))throw apiError(401,"Sessão inválida.");
+      return session;
+    },function(err){refreshing=null;throw err});
+  return refreshing;
+}
+/* Chamada autenticada: em 401, renova a sessão uma vez e repete */
+function apiFetch(path,options,retried){
+  options=options||{};
+  options.headers=options.headers||{};
+  if(session&&session.accessToken)
+    options.headers["Authorization"]="Bearer "+session.accessToken;
+  return rawFetch(path,options).catch(function(err){
+    if(err&&err.status===401&&!retried&&(session&&session.refreshToken||loadStoredSession())){
+      return refreshSession().then(function(){return apiFetch(path,options,true)});
+    }
+    if(err&&err.status===401){clearSession();openLogin()}
+    throw err;
+  });
+}
+
+/* ---------- Login / logout ---------- */
+function openLogin(){
+  $("#authOverlay").classList.add("open");
+  var em=$("#loginEmail");
+  setTimeout(function(){em.focus()},60);
+}
+function closeLogin(){$("#authOverlay").classList.remove("open")}
+function showAuthError(msg){
+  var e=$("#authError");e.textContent=msg;e.classList.add("show");
+}
+function hideAuthError(){$("#authError").classList.remove("show")}
+function setLoginBusy(on,label){
+  var b=$("#loginSubmit");
+  b.disabled=on;b.textContent=on?(label||"Entrando…"):"Entrar no NEXUS";
+}
+$("#authSkip").addEventListener("click",closeLogin);
+$("#loginForm").addEventListener("submit",function(ev){
+  ev.preventDefault();hideAuthError();
+  var email=$("#loginEmail").value.trim();
+  var senha=$("#loginPassword").value;
+  if(!email||!senha){showAuthError("Preencha e-mail e senha para entrar.");return}
+  setLoginBusy(true);
+  var wake=setTimeout(function(){setLoginBusy(true,"Acordando o servidor…")},8000);
+  rawFetch("/api/auth/login",{method:"POST",body:{email:email,senha:senha}})
+    .then(function(data){
+      clearTimeout(wake);
+      if(!applySessionPayload(data))
+        throw apiError(0,"A API respondeu sem sessão. Tente de novo.");
+      $("#loginPassword").value="";
+      closeLogin();setLoginBusy(false);
+      toast("Bem-vindo ao NEXUS"+(currentUser?", "+userLabel(currentUser):""));
+      return afterLogin();
+    })
+    .catch(function(err){
+      clearTimeout(wake);setLoginBusy(false);
+      $("#loginPassword").value="";
+      showAuthError(friendlyError(err,"login"));
+      NexusState.set("error");
+      setTimeout(function(){if(NexusState.current==="error")NexusState.set("idle")},2600);
+    });
+});
+function logout(){
+  clearSession();
+  renderConversations();
+  showChatNotice("Você saiu da conta. Faça login para conversar com o NEXUS e ver seu histórico.");
+  NexusState.set("idle");
+  toast("Sessão encerrada neste navegador");
+  openLogin();
+}
+function authButtonAction(){
+  if(session&&session.accessToken)logout();else openLogin();
+}
+["#sideAuthBtn","#topAuthBtn","#accAuthBtn"].forEach(function(sel){
+  $(sel).addEventListener("click",authButtonAction);
+});
+function afterLogin(){
+  return apiFetch("/api/me").then(function(data){
+    var u=data&&(data.usuario||data.user||data.perfil||data);
+    if(u&&(u.email||u.nome||u.id)){currentUser=u;
+      if(session)session.usuario=u;saveSession();reflectAuth()}
+  }).catch(function(){/* perfil é complementar; a sessão já vale */})
+  .then(function(){return loadConversations(true)});
+}
+
+/* ---------- Mensagens na tela ---------- */
+function fmtTime(iso){
+  if(!iso)return nowTime();
+  var d=new Date(iso);
+  if(isNaN(d))return nowTime();
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+function addMsg(who,text,iso){
+  var wrap=document.createElement("div");
+  wrap.className="msg "+who;
+  var name=who==="user"?(currentUser?userLabel(currentUser):"Você"):agentName;
+  var ini=who==="user"?"VC":"NX";
+  wrap.innerHTML='<div class="msg-ava" aria-hidden="true">'+ini+'</div>'+
+    '<div class="msg-body"><div class="msg-meta"><b>'+esc(name)+'</b><span>'+fmtTime(iso)+'</span></div>'+
+    '<div class="bubble"></div></div>';
+  wrap.querySelector(".bubble").textContent=text;
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+  return wrap;
+}
+function showChatNotice(text){
+  messagesEl.innerHTML="";
+  var wrap=document.createElement("div");
+  wrap.className="msg system";
+  wrap.innerHTML='<div class="bubble"></div>';
+  wrap.querySelector(".bubble").textContent=text;
+  messagesEl.appendChild(wrap);
+}
+function addErrorMsg(text,retryFn){
+  var wrap=document.createElement("div");
+  wrap.className="msg nexus error";
+  wrap.innerHTML='<div class="msg-ava" aria-hidden="true">NX</div>'+
+    '<div class="msg-body"><div class="msg-meta"><b>'+esc(agentName)+'</b><span>erro</span></div>'+
+    '<div class="bubble"><span class="err-text"></span><br>'+
+    '<button class="retry-btn" type="button">Tentar de novo</button></div></div>';
+  wrap.querySelector(".err-text").textContent=text;
+  wrap.querySelector(".retry-btn").addEventListener("click",function(){
+    wrap.remove();if(retryFn)retryFn();
+  });
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+function addTyping(){
+  var wrap=document.createElement("div");
+  wrap.className="msg nexus";wrap.id="typingMsg";
+  wrap.innerHTML='<div class="msg-ava" aria-hidden="true">NX</div>'+
+    '<div class="msg-body"><div class="msg-meta"><b>'+esc(agentName)+'</b><span>pensando…</span></div>'+
+    '<div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>';
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+function removeTyping(){var t=$("#typingMsg");if(t)t.remove()}
+
+/* ---------- Conversas reais ---------- */
+function pickList(data,keys){
+  if(Array.isArray(data))return data;
+  if(!data)return [];
+  for(var i=0;i<keys.length;i++)if(Array.isArray(data[keys[i]]))return data[keys[i]];
+  return [];
+}
+function convTitle(c){return c.titulo||c.title||c.nome||"Conversa sem título"}
+function convWhen(c){
+  var iso=c.atualizado_em||c.updated_at||c.criado_em||c.created_at;
+  if(!iso)return "";
+  var d=new Date(iso);if(isNaN(d))return "";
+  var hoje=new Date();
+  if(d.toDateString()===hoje.toDateString())return fmtTime(iso);
+  return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2);
+}
+function loadConversations(openFirst){
+  if(!(session&&session.accessToken)){renderConversations();return Promise.resolve()}
+  convLoading=true;renderConversations();
+  return apiFetch("/api/conversations").then(function(data){
+    conversations=pickList(data,["conversas","conversations","items","dados"]);
+    convLoading=false;renderConversations();
+    if(openFirst&&conversations.length&&!activeConv)
+      return openConversation(conversations[0].id);
+    if(openFirst&&!conversations.length)
+      showChatNotice("Conta conectada. Toque em + ou escreva abaixo para começar sua primeira conversa com o NEXUS.");
+  }).catch(function(err){
+    convLoading=false;renderConversations();
+    if(err&&err.status!==401)
+      toast(friendlyError(err,"conversas"));
+  });
+}
+function renderConversations(){
+  var q=($("#convSearch").value||"").toLowerCase();
+  var list=$("#convList");list.innerHTML="";
+  if(!(session&&session.accessToken)){
+    list.innerHTML='<div class="conv-state"><h3>Entre para ver suas conversas</h3>'+
+      'Seu histórico fica guardado na sua conta KRAZION.'+
+      '<br><button class="btn" id="convLoginBtn">Entrar</button></div>';
+    $("#convLoginBtn").addEventListener("click",openLogin);
+    return;
+  }
+  if(convLoading){
+    list.innerHTML='<div class="conv-state"><h3>Carregando conversas…</h3>Buscando seu histórico na KRAZION API.</div>';
+    return;
+  }
+  var items=conversations.filter(function(c){
+    return convTitle(c).toLowerCase().indexOf(q)>-1});
+  if(!items.length){
+    list.innerHTML='<div class="empty"><h3>'+
+      (q?"Nenhuma conversa encontrada":"Nenhuma conversa ainda")+'</h3><p>'+
+      (q?"Tente outra busca ou comece uma nova conversa."
+        :"Comece a primeira conversa com o NEXUS — ela fica guardada aqui.")+'</p></div>';
+    return;
+  }
+  items.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="list-item"+(c.id===activeConv?" active":"");
+    var total=(typeof c.total_mensagens==="number")?c.total_mensagens
+      :(typeof c.mensagens==="number"?c.mensagens:null);
+    b.innerHTML='<span class="li-ico"><svg><use href="#i-chat"/></svg></span>'+
+      '<span><h3>'+esc(convTitle(c))+'</h3><p>'+
+      (c.id===activeConv?"Conversa atual":"Toque para abrir")+
+      (total!==null?" · "+total+(total===1?" mensagem":" mensagens"):"")+
+      '</p></span><span class="li-side">'+esc(convWhen(c))+'</span>';
+    b.addEventListener("click",function(){
+      openConversation(c.id);goTo("chat");
+    });
+    list.appendChild(b);
+  });
+}
+function msgRole(m){
+  var r=(m.papel||m.role||m.autor||m.tipo||"").toString().toLowerCase();
+  return (r==="user"||r==="usuario"||r==="usuário"||r==="human")?"user":"nexus";
+}
+function msgText(m){return m.conteudo||m.content||m.texto||m.text||m.mensagem||""}
+function openConversation(id){
+  if(busy)return Promise.resolve();
+  activeConv=id;renderConversations();
+  showChatNotice("Carregando mensagens…");
+  return apiFetch("/api/conversations/"+encodeURIComponent(id)+"/messages")
+    .then(function(data){
+      var msgs=pickList(data,["mensagens","messages","items","dados"]);
+      messagesEl.innerHTML="";
+      if(!msgs.length){
+        showChatNotice("Conversa aberta. Escreva abaixo para falar com o NEXUS.");
+        return;
+      }
+      msgs.forEach(function(m){
+        var t=msgText(m);if(t)addMsg(msgRole(m),t,m.criado_em||m.created_at);
+      });
+      NexusState.set("idle");
+    }).catch(function(err){
+      if(err&&err.status===401)return;
+      showChatNotice(friendlyError(err,"mensagens"));
+      NexusState.set("error");
+    });
+}
+function createConversation(titulo){
+  return apiFetch("/api/conversations",{method:"POST",
+      body:{titulo:titulo||"Nova conversa"}})
+    .catch(function(err){
+      if(err&&(err.status===400||err.status===422))
+        return apiFetch("/api/conversations",{method:"POST",body:{}});
+      throw err;
+    })
+    .then(function(data){
+      var c=(data&&(data.conversa||data.conversation||data))||{};
+      if(!c.id)throw apiError(0,"A API criou a conversa sem devolver o identificador.");
+      conversations.unshift(c);activeConv=c.id;renderConversations();
+      return c;
+    });
+}
+function newConversation(){
+  if(!(session&&session.accessToken)){openLogin();return}
+  if(busy)return;
+  goTo("chat");
+  showChatNotice("Criando conversa…");
+  createConversation("Nova conversa").then(function(){
+    showChatNotice("Nova conversa criada. Escreva abaixo para falar com o NEXUS.");
+    toast("Nova conversa criada");
+    $("#composerInput").focus();
+  }).catch(function(err){
+    if(err&&err.status===401)return;
+    showChatNotice(friendlyError(err,"conversas"));
+    NexusState.set("error");
+  });
+}
+$("#newChatBtn").addEventListener("click",newConversation);
+$("#newConvBtn").addEventListener("click",newConversation);
+$("#convSearch").addEventListener("input",renderConversations);
+
+/* ---------- Envio real do chat ---------- */
+var NexusChat={
+  send:function(text,skipUserBubble,opts){
+    opts=opts||{};
+    var speakReply=!!opts.speak||voiceReplyPref;
+    text=(text||"").trim();
+    if(busy||!text)return false;
+    if(!(session&&session.accessToken)){
+      openLogin();
+      toast("Entre para conversar com o NEXUS");
+      return false;
+    }
+    busy=true;
+    $("#sendBtn").disabled=true;
+    if(!skipUserBubble)addMsg("user",text);
+    NexusState.set("thinking");
+    $("#chatStatus").textContent="NEXUS pensando…";
+    addTyping();
+    var wake=setTimeout(function(){
+      if(busy)$("#chatStatus").textContent="Acordando o servidor da KRAZION API…";
+    },8000);
+    var ensure=activeConv?Promise.resolve(activeConv)
+      :createConversation(text.slice(0,60)).then(function(c){return c.id});
+    ensure.then(function(id){
+      return apiFetch("/api/conversations/"+encodeURIComponent(id)+"/chat",
+        {method:"POST",body:{conteudo:text}});
+    }).then(function(data){
+      clearTimeout(wake);removeTyping();
+      var assist=data&&(data.mensagemAssistente||data.assistantMessage||data.resposta);
+      var reply=assist?(typeof assist==="string"?assist:msgText(assist)):"";
+      if(!reply)throw apiError(0,"A API respondeu sem a mensagem do NEXUS.");
+      addMsg("nexus",reply,assist&&assist.criado_em);
+      busy=false;$("#sendBtn").disabled=false;reflectAuth();
+      if(speakReply){
+        NexusVoice.setTranscript("<b>NEXUS:</b> "+esc(reply));
+        if(!NexusVoice.speak(reply)){
+          NexusState.set("responding");
+          setTimeout(function(){if(NexusState.current==="responding")NexusState.set("idle")},2400);
+        }
+      }else{
+        NexusState.set("responding");
+        setTimeout(function(){if(NexusState.current==="responding")NexusState.set("idle")},2400);
+      }
+      loadConversations(false);
+    }).catch(function(err){
+      clearTimeout(wake);removeTyping();
+      busy=false;$("#sendBtn").disabled=false;
+      if(err&&err.status===401){
+        $("#chatStatus").textContent="Faça login para conversar com o NEXUS";
+        return;
+      }
+      $("#chatStatus").textContent="Erro ao falar com a KRAZION API";
+      var errMsg=friendlyError(err,"chat");
+      addErrorMsg(errMsg,function(){
+        NexusChat.send(text,true,opts);
+      });
+      if(opts.speak){
+        NexusVoice.setTranscript("<b>Ops.</b> "+esc(errMsg));
+        if(!NexusVoice.speak(errMsg,function(){
+          NexusState.set("error");
+          setTimeout(function(){if(NexusState.current==="error")NexusState.set("idle")},2600);
+        }))NexusState.set("error");
+      }else NexusState.set("error");
+    });
+    return true;
+  }
+};
+var input=$("#composerInput");
+function autoGrow(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px"}
+input.addEventListener("input",autoGrow);
+input.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submitChat()}
+});
+function submitChat(){
+  var v=input.value;if(!v.trim()||busy)return;
+  if(NexusChat.send(v)){input.value="";autoGrow()}
+}
+$("#sendBtn").addEventListener("click",submitChat);
+
+/* ---------- Boot: restaura a sessão guardada ---------- */
+function bootAuth(){
+  reflectAuth();renderConversations();
+  var stored=loadStoredSession();
+  if(!stored){
+    showChatNotice("Olá. Eu sou o "+agentName+", o primeiro agente de inteligência da KRAZION STUDIOS. Faça login para conversar comigo de verdade.");
+    openLogin();
+    return;
+  }
+  if(stored.usuario)currentUser=stored.usuario;
+  showChatNotice("Restaurando sua sessão…");
+  refreshSession()
+    .then(function(){toast("Sessão restaurada");return afterLogin()})
+    .catch(function(){
+      clearSession();renderConversations();
+      showChatNotice("Sua sessão expirou. Faça login para continuar conversando com o NEXUS.");
+      openLogin();
+    });
+}
+
+/* ---------- Tools ---------- */
+var TOOLS=[
+ {icon:"i-voice",name:"Voz",desc:"Ouvir comandos e responder falando.",badge:"Ligada · grátis",ready:true,detail:"Voz ligada com a tecnologia do próprio aparelho: toque no microfone na aba Voz ou no chat, fale em português, veja a transcrição entrar na conversa e ouça o NEXUS responder. Dá para parar a escuta ou a fala a qualquer momento e escolher a voz e a velocidade na aba Voz."},
+ {icon:"i-file",name:"Arquivos",desc:"Ler e organizar documentos do projeto.",detail:"Permitirá enviar documentos, imagens e códigos para o NEXUS analisar dentro da conversa, com os arquivos guardados de forma protegida."},
+ {icon:"i-globe",name:"Pesquisa Web",desc:"Buscar informações atuais com fontes.",detail:"Busca e leitura de páginas para responder com base em fontes reais, mostrando de onde veio cada informação."},
+ {icon:"i-code",name:"Código",desc:"Programar e revisar os projetos KRAZION.",detail:"Apoio direto ao desenvolvimento: escrever, revisar e diagnosticar código dos jogos e sistemas da KRAZION STUDIOS, sempre com aprovação antes de aplicar mudanças."},
+ {icon:"i-image",name:"Imagem",desc:"Criar e editar artes dos universos KRAZION.",detail:"Geração e edição de imagens para cartas, personagens e divulgação, seguindo a identidade visual de cada projeto."},
+ {icon:"i-auto",name:"Automação",desc:"Executar tarefas em etapas, com aprovação.",detail:"Sequências de ações que o NEXUS executa passo a passo, mostrando o estado 'Executando' no núcleo e pedindo confirmação antes do que importa."}
+];
+var toolsGrid=$("#toolsGrid");
+TOOLS.forEach(function(t,idx){
+  var b=document.createElement("button");
+  b.className="card"+(idx===0?" sel":"");
+  b.innerHTML='<div class="card-ico"><svg><use href="#'+t.icon+'"/></svg></div>'+
+    '<h3>'+t.name+'</h3><p>'+t.desc+'</p><span class="badge '+(t.ready?"ready":"pend")+'">'+(t.badge||"A conectar")+'</span>';
+  b.addEventListener("click",function(){
+    $$("#toolsGrid .card").forEach(function(c){c.classList.remove("sel")});
+    b.classList.add("sel");showTool(t);
+  });
+  toolsGrid.appendChild(b);
+});
+function showTool(t){
+  $("#toolDetail").innerHTML='<h2 class="section-title">'+t.name+'</h2>'+
+    '<p style="margin:0;color:var(--muted);font-size:14px;line-height:1.65">'+t.detail+'</p>';
+}
+showTool(TOOLS[0]);
+
+/* ---------- Settings ---------- */
+$$(".switch").forEach(function(sw){
+  sw.addEventListener("click",function(){
+    var on=sw.getAttribute("aria-checked")!=="true";
+    sw.setAttribute("aria-checked",on?"true":"false");
+    if(sw.dataset.pref==="reduced"){
+      document.body.classList.toggle("reduced",on);
+      toast(on?"Animações reduzidas":"Animações completas");
+    }
+    if(sw.dataset.pref==="voiceReply"){
+      voiceReplyPref=on;
+      if(!on&&NexusVoice.speaking)NexusVoice.stopSpeaking(true);
+      toast(on?"O NEXUS vai falar as respostas do chat"
+              :"Respostas do chat só em texto (microfone continua falando)");
+    }
+  });
+});
+$("#applyCfg").addEventListener("click",function(){
+  var name=$("#cfgName").value.trim()||"KRAZION NEXUS";
+  agentName=name;
+  $$("[data-agent-name]").forEach(function(el){el.textContent=name});
+  toast("Identidade aplicada nesta sessão: "+name+" · "+$("#cfgPersonality").value);
+});
+$("#resetCfg").addEventListener("click",function(){
+  $("#cfgName").value="KRAZION NEXUS";
+  $("#cfgPersonality").selectedIndex=0;
+  $("#cfgVoice").selectedIndex=0;
+  $("#voiceSelect").selectedIndex=0;
+  $("#voiceRate").value="1";
+  $("#cfgBehavior").value="Responder em português, com clareza e sem enrolação. Avisar antes de ações importantes e nunca executar sem aprovação.";
+  agentName="KRAZION NEXUS";
+  $$("[data-agent-name]").forEach(function(el){el.textContent=agentName});
+  toast("Configurações restauradas");
+});
+
+/* ---------- App instalável (PWA) ----------
+   Manifesto + ícones em assets/; service worker leve que só guarda
+   ícones/manifesto — login e respostas da API nunca vão para cache.
+   O botão usa o convite nativo do navegador quando ele oferece;
+   senão, mostra o caminho manual do menu do navegador. */
+var deferredInstall=null;
+function isStandaloneApp(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+    ||window.navigator.standalone===true;
+}
+function isIOSDevice(){
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent)
+    ||(window.navigator.platform==="MacIntel"&&window.navigator.maxTouchPoints>1);
+}
+function reflectInstall(){
+  var installed=isStandaloneApp();
+  var btn=$("#installBtn"),side=$("#sideInstallBtn");
+  if(installed){
+    $("#installTitle").textContent="NEXUS instalado neste aparelho";
+    $("#installDesc").textContent="Você já está usando o NEXUS como app, em tela cheia, direto da tela inicial.";
+    btn.querySelector("span").textContent="App instalado";
+    btn.disabled=true;
+    if(side)side.hidden=true;
+  }else{
+    btn.disabled=false;
+    btn.querySelector("span").textContent="Instalar como app";
+    if(side)side.hidden=false;
+  }
+}
+function showInstallSteps(){
+  var steps=$("#installSteps");
+  steps.hidden=false;
+  steps.innerHTML=isIOSDevice()
+    ?"<li>Toque no botão <b>Compartilhar</b> do Safari.</li>"+
+     "<li>Escolha <b>Adicionar à Tela de Início</b>.</li>"+
+     "<li>Confirme em <b>Adicionar</b> — o ícone do NEXUS aparece na tela inicial.</li>"
+    :"<li>Abra o menu <b>⋮</b> do navegador (canto superior).</li>"+
+     "<li>Toque em <b>Instalar app</b> — ou em <b>Adicionar à tela inicial</b>.</li>"+
+     "<li>Confirme em <b>Instalar</b> — o ícone do NEXUS aparece na tela inicial.</li>";
+}
+function requestInstall(){
+  if(isStandaloneApp()){toast("O NEXUS já está instalado neste aparelho");return}
+  if(deferredInstall){
+    var promptEvent=deferredInstall;deferredInstall=null;
+    var showNativeInstall=promptEvent.prompt.bind(promptEvent);
+    showNativeInstall();
+    if(promptEvent.userChoice)promptEvent.userChoice.then(function(choice){
+      if(choice&&choice.outcome==="accepted")toast("Instalando o NEXUS…");
+      else showInstallSteps();
+    });
+  }else{
+    goTo("config");
+    showInstallSteps();
+    toast("Siga os passos para instalar o NEXUS");
+  }
+}
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  deferredInstall=e;
+  reflectInstall();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstall=null;
+  $("#installSteps").hidden=true;
+  reflectInstall();
+  toast("NEXUS instalado — abra pelo ícone na tela inicial");
+});
+$("#installBtn").addEventListener("click",requestInstall);
+$("#sideInstallBtn").addEventListener("click",requestInstall);
+reflectInstall();
+if("serviceWorker" in navigator
+   &&(window.location.protocol==="https:"||window.location.hostname==="localhost")){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){
+      /* sem service worker o app continua instalável pelo menu do navegador */
+    });
+  });
+}
+
+/* ---------- Início ---------- */
+bootAuth();
+})();
+</script>
+</body>
+</html>
